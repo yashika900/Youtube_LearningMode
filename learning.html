@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Learning Mode - Enhanced Prototype</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Mode Colors */
+            --bg-light: #f8fafc;
+            --card-light: #ffffff;
+            --text-light: #1e293b;
+            --muted-light: #64748b;
+            --border-light: #e2e8f0;
+
+            /* Dark Mode Colors */
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --text-dark: #f1f5f9;
+            --muted-dark: #94a3b8;
+            --border-dark: #334155;
+
+            /* Accent Colors */
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+
+            /* Current Theme */
+            --bg: var(--bg-dark);
+            --card: var(--card-dark);
+            --text: var(--text-dark);
+            --muted: var(--muted-dark);
+            --border: var(--border-dark);
+            --accent: var(--accent-red);
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+            --transition-slow: 350ms ease;
+        }
+
+        /* Light Theme */
+        body.light-theme {
+            --bg: var(--bg-light);
+            --card: var(--card-light);
+            --text: var(--text-light);
+            --muted: var(--muted-light);
+            --border: var(--border-light);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+
+        /* Header */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background-color: var(--card);
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .brand-icon {
+            color: var(--accent-red);
+            font-size: 1.8rem;
+        }
+
+        .logo-learn {
+            color: var(--accent-blue);
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color var(--transition-fast);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background-color var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background-color: var(--border);
+        }
+
+        /* Main Layout - Responsive */
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr 340px;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 240px 1fr;
+            }
+
+            .right-col {
+                grid-column: 1 / -1;
+                margin-top: 1.5rem;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .left-col {
+                display: block;
+            }
+
+            .right-col {
+                grid-column: auto;
+                margin-top: 0;
+            }
+
+            .player-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0.75rem;
+                gap: 0.75rem;
+            }
+
+            .topbar {
+                padding: 0.75rem 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .brand {
+                font-size: 1.25rem;
+            }
+
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .player-controls {
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.85rem;
+            }
+
+            .video-title {
+                font-size: 1.25rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 0.75rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 i {
+            color: var(--accent);
+        }
+
+        /* Left Column */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .left-col {
+                display: none;
+            }
+
+            .left-col.active {
+                display: flex;
+            }
+        }
+
+        .playlist ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .playlist li {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color var(--transition-fast), transform var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 1px solid transparent;
+        }
+
+        .playlist li:hover {
+            background-color: var(--border);
+            transform: translateX(4px);
+        }
+
+        .playlist li.active {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .playlist li i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Video Summarizer Button */
+        .summarizer-btn {
+            width: 100%;
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+            border: 2px dashed var(--accent-purple);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .summarizer-btn:hover {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+        }
+
+        .summarizer-btn i {
+            font-size: 2.5rem;
+            color: var(--accent-purple);
+        }
+
+        .summarizer-btn-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .summarizer-btn-desc {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* Main Column */
+        .main-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Updated video area for YouTube embed */
+        .video-area {
+            position: relative;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            width: 100%;
+        }
+
+        .youtube-embed {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 70%, rgba(0, 0, 0, 0.8));
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .video-area:hover .video-overlay {
+            opacity: 1;
+        }
+
+        .video-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-info {
+            display: flex;
+            gap: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #0da271;
+            transform: translateY(-2px);
+        }
+
+        .meta {
+            margin-top: 1rem;
+        }
+
+        .meta .title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .meta .desc {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Revision Panel */
+        .revision {
+            transition: all var(--transition-normal);
+        }
+
+        .revision.hidden {
+            display: none;
+        }
+
+        .revision-content {
+            margin-top: 1rem;
+        }
+
+        .highlight-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background-color: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+
+        .highlight-item:hover {
+            background-color: rgba(139, 92, 246, 0.2);
+        }
+
+        .highlight-time {
+            background-color: var(--accent-purple);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .highlight-text {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        /* Right Column */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .notes.hidden {
+            display: none;
+        }
+
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .notes-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .note-input textarea {
+            width: 100%;
+            height: 100px;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            resize: none;
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+            transition: border-color var(--transition-fast);
+        }
+
+        .note-input textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .note-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .note-list {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-right: 0.5rem;
+        }
+
+        .note-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .note-list::-webkit-scrollbar-track {
+            background: var(--bg);
+            border-radius: 3px;
+        }
+
+        .note-list::-webkit-scrollbar-thumb {
+            background: var(--muted);
+            border-radius: 3px;
+        }
+
+        .note-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-text {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .note-actions-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Stats Panel */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        /* Timer Modal - Small Version */
+        .timer-small {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background-color: var(--card);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid var(--accent-blue);
+            z-index: 1000;
+            min-width: 200px;
+            display: none;
+        }
+
+        .timer-small.active {
+            display: block;
+        }
+
+        .timer-small-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .timer-small-title {
+            font-weight: 600;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .timer-small-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .timer-small-display {
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .timer-small-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-small-progress {
+            height: 6px;
+            background-color: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .timer-small-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            width: 50%;
+            transition: width 1s linear;
+        }
+
+        .timer-small-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .timer-small-controls .btn {
+            padding: 0.5rem;
+            font-size: 0.85rem;
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Timer Modal - Full Version */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-normal), visibility var(--transition-normal);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            transition: transform var(--transition-normal);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .timer-display {
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .timer-value {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+        }
+
+        .timer-progress {
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .timer-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            width: 50%;
+            transition: width 1s linear;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .timer-presets {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .preset-btn:hover {
+            background-color: var(--border);
+        }
+
+        .preset-btn.active {
+            background-color: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        /* Demonstration Video Modal */
+        .demo-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-normal), visibility var(--transition-normal);
+        }
+
+        .demo-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .demo-content {
+            background-color: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            transition: transform var(--transition-normal);
+        }
+
+        .demo-modal.active .demo-content {
+            transform: translateY(0);
+        }
+
+        .demo-video-container {
+            position: relative;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            aspect-ratio: 16/9;
+        }
+
+        .demo-youtube-embed {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .demo-text {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-stats-highlight {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .demo-stat {
+            text-align: center;
+        }
+
+        .demo-stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-stat-label {
+            font-size: 1rem;
+            color: var(--muted);
+        }
+
+        /* Demonstration Trigger Button */
+        .demo-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 100;
+            transition: all var(--transition-fast);
+        }
+
+        .demo-trigger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        @media (max-width: 900px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .brand {
+                margin-left: 3rem;
+            }
+
+            .demo-trigger {
+                bottom: 1rem;
+                right: 1rem;
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+
+            .timer-small {
+                bottom: 1rem;
+                left: 1rem;
+                min-width: 180px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .mobile-menu-toggle {
+                left: 0.5rem;
+            }
+
+            .brand {
+                margin-left: 2.5rem;
+                font-size: 1.1rem;
+            }
+
+            .demo-trigger {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .timer-small {
+                min-width: 160px;
+                padding: 0.75rem;
+            }
+
+            .timer-small-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .mt-1 {
+            margin-top: 0.25rem;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-3 {
+            margin-top: 0.75rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 0.75rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-muted {
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Demonstration Trigger Button -->
+    <button class="demo-trigger" id="demoTrigger">
+        <i class="fas fa-chart-line"></i>
+        How Study Stats Work
+    </button>
+
+    <!-- Small Timer Display -->
+    <div id="timerSmall" class="timer-small">
+        <div class="timer-small-header">
+            <div class="timer-small-title">
+                <i class="fas fa-clock"></i>
+                Focus Timer
+            </div>
+            <button class="timer-small-close" id="closeTimerSmall">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="timer-small-display">
+            <div class="timer-small-value" id="timerSmallVal">25:00</div>
+        </div>
+        <div class="timer-small-progress">
+            <div class="timer-small-progress-fill" id="timerSmallProgress"></div>
+        </div>
+        <div class="timer-small-controls">
+            <button id="startTimerSmall" class="btn btn-primary">
+                <i class="fas fa-play"></i>
+            </button>
+            <button id="pauseTimerSmall" class="btn btn-secondary" disabled>
+                <i class="fas fa-pause"></i>
+            </button>
+            <button id="stopTimerSmall" class="btn btn-secondary">
+                <i class="fas fa-stop"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Demonstration Video Modal -->
+    <div id="demoModal" class="demo-modal">
+        <div class="demo-content">
+            <h3><i class="fas fa-chart-line"></i> Study Statistics Demonstration</h3>
+            <p class="demo-text">This demonstration shows how YouTube Learning Mode tracks your study progress and
+                provides valuable insights into your learning habits.</p>
+
+            <div class="demo-video-container">
+                <iframe class="demo-youtube-embed" id="demoVideo"
+                    src="https://www.youtube.com/embed/3JluqTojuME?enablejsapi=1&rel=0&modestbranding=1&controls=1"
+                    title="Study Statistics Demonstration" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <div class="demo-stats-highlight">
+                <div class="demo-stat">
+                    <div class="demo-stat-value" id="demoStudyTime">45:30</div>
+                    <div class="demo-stat-label">Study Time</div>
+                </div>
+                <div class="demo-stat">
+                    <div class="demo-stat-value" id="demoSessions">12</div>
+                    <div class="demo-stat-label">Sessions</div>
+                </div>
+                <div class="demo-stat">
+                    <div class="demo-stat-value" id="demoNotes">24</div>
+                    <div class="demo-stat-label">Notes</div>
+                </div>
+                <div class="demo-stat">
+                    <div class="demo-stat-value" id="demoFocus">87%</div>
+                    <div class="demo-stat-label">Focus Score</div>
+                </div>
+            </div>
+
+            <p class="demo-text"><strong>How it works:</strong> When you watch educational videos in Learning Mode, the
+                system automatically tracks your study time, counts your sessions, and monitors your engagement. The
+                Focus Score is calculated based on your consistent study habits and minimal distractions.</p>
+
+            <div class="text-center mt-4">
+                <button id="closeDemo" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Got it, thanks!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <button class="back-btn" onclick="window.location.href='index.html'">
+            <i class="fas fa-arrow-left"></i>
+            Back
+        </button>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="brand">
+            <i class="fab fa-youtube brand-icon"></i>
+            <span>YouTube <span class="logo-learn">Learning Mode</span></span>
+        </div>
+
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+
+        </div>
+    </header>
+
+    <main class="container">
+        <aside class="left-col" id="leftColumn">
+            <div class="playlist card">
+                <h3><i class="fas fa-list-ol"></i> Study Playlist</h3>
+                <ul id="playlist">
+                    <li class="active">
+                        <i class="fas fa-play-circle"></i>
+                        <span>Intro to Web Development (Chapter 1)</span>
+                    </li>
+                    <li>
+                        <i class="far fa-play-circle"></i>
+                        <span>CSS Fundamentals (Chapter 2)</span>
+                    </li>
+                    <li>
+                        <i class="far fa-play-circle"></i>
+                        <span>JavaScript DOM (Chapter 3)</span>
+                    </li>
+                    <li>
+                        <i class="far fa-play-circle"></i>
+                        <span>Responsive Design (Chapter 4)</span>
+                    </li>
+                    <li>
+                        <i class="far fa-play-circle"></i>
+                        <span>Advanced CSS (Chapter 5)</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Video Summarizer Button (opens in new page) -->
+            <div class="card">
+                <h3><i class="fas fa-file-alt"></i> Video Summarizer</h3>
+                <a href="video-summarizer.html" target="_blank" class="summarizer-btn" id="summarizerBtn">
+                    <i class="fas fa-chart-bar"></i>
+                    <div class="summarizer-btn-text">Open Video Summarizer</div>
+                    <div class="summarizer-btn-desc">Get AI-powered insights, key concepts, and learning analytics in a
+                        dedicated page</div>
+                </a>
+            </div>
+        </aside>
+
+        <section class="main-col">
+            <div class="player card">
+                <div class="video-area">
+                    <!-- YouTube Embed -->
+                    <div id="youtubePlayerContainer"></div>
+                </div>
+
+                <div class="player-controls mt-4">
+                    <button id="btnNotes" class="btn btn-primary">
+                        <i class="fas fa-notes-medical"></i> Notes Panel
+                    </button>
+                    <button id="btnTimer" class="btn btn-secondary">
+                        <i class="fas fa-clock"></i> Focus Timer
+                    </button>
+                    <button id="btnRevision" class="btn btn-secondary">
+                        <i class="fas fa-brain"></i> Revision Mode
+                    </button>
+                    <button id="btnBookmark" class="btn btn-success">
+                        <i class="fas fa-bookmark"></i> Bookmark
+                    </button>
+                </div>
+
+                <div id="meta" class="meta">
+                    <h2 class="title">Introduction to Web Development — Chapter 1</h2>
+                    <p class="desc">This comprehensive tutorial covers the fundamentals of web development including
+                        HTML, CSS, and JavaScript basics. Perfect for beginners starting their coding journey. In
+                        Learning Mode, you'll get ad-free viewing, timestamped notes, and smart revision tools.</p>
+                </div>
+            </div>
+
+            <div class="revision card hidden" id="revisionPanel">
+                <h3><i class="fas fa-brain"></i> Revision Mode</h3>
+                <p class="text-muted mb-3">Auto-generated highlights from video captions and key concepts:</p>
+
+                <div class="revision-content">
+                    <ul class="highlight-list">
+                        <li class="highlight-item" data-time="12">
+                            <span class="highlight-time">00:12</span>
+                            <span class="highlight-text">Introduction to HTML - The building blocks of web pages</span>
+                        </li>
+                        <li class="highlight-item" data-time="65">
+                            <span class="highlight-time">01:05</span>
+                            <span class="highlight-text">Basic HTML tags & document structure explained</span>
+                        </li>
+                        <li class="highlight-item" data-time="140">
+                            <span class="highlight-time">02:20</span>
+                            <span class="highlight-text">Practical example: Creating your first HTML page</span>
+                        </li>
+                        <li class="highlight-item" data-time="210">
+                            <span class="highlight-time">03:30</span>
+                            <span class="highlight-text">CSS Introduction - Styling your web pages</span>
+                        </li>
+                        <li class="highlight-item" data-time="310">
+                            <span class="highlight-time">05:10</span>
+                            <span class="highlight-text">JavaScript Basics - Adding interactivity to websites</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <aside class="right-col">
+            <div class="notes card" id="notesPanel">
+                <div class="notes-header">
+                    <h3><i class="fas fa-notes-medical"></i> Study Notes</h3>
+                    <div class="notes-actions">
+                        <button id="exportNotes" class="btn btn-small btn-secondary">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                        <button id="clearNotes" class="btn btn-small btn-secondary">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="note-input">
+                    <textarea id="noteText" placeholder="Write your notes here... Press Ctrl+Enter to save"></textarea>
+                    <div class="note-actions">
+                        <button id="addTimestamp" class="btn btn-small btn-secondary">
+                            <i class="fas fa-clock"></i> Add Timestamp
+                        </button>
+                        <button id="saveNote" class="btn btn-small btn-primary">
+                            <i class="fas fa-save"></i> Save Note
+                        </button>
+                    </div>
+                </div>
+
+                <div class="note-list" id="noteList">
+                    <!-- Notes will be dynamically added here -->
+                </div>
+            </div>
+
+            <div class="stats card" id="statsPanel">
+                <h3><i class="fas fa-chart-line"></i> Study Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="studyTime">45:30</div>
+                        <div class="stat-label">Total Study Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="sessions">12</div>
+                        <div class="stat-label">Study Sessions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="notesCount">24</div>
+                        <div class="stat-label">Notes Taken</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="focusScore">87%</div>
+                        <div class="stat-label">Focus Score</div>
+                    </div>
+                </div>
+                <div class="mt-4 text-center">
+                    <button id="resetStats" class="btn btn-small btn-secondary">
+                        <i class="fas fa-redo"></i> Reset Stats
+                    </button>
+                    <button id="showStatsDemo" class="btn btn-small btn-primary mt-2">
+                        <i class="fas fa-question-circle"></i> How it works
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Focus Timer Modal (Full Version) -->
+    <div id="timerModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-clock"></i> Focus Timer</h3>
+            <p class="text-muted mb-4">Use Pomodoro-style focus sessions to maximize your learning efficiency.</p>
+
+            <div class="timer-display">
+                <div class="timer-value" id="timerVal">25:00</div>
+                <div class="timer-progress">
+                    <div class="timer-progress-fill" id="timerProgress"></div>
+                </div>
+            </div>
+
+            <div class="timer-presets">
+                <button class="preset-btn active" data-minutes="25">25 min</button>
+                <button class="preset-btn" data-minutes="15">15 min</button>
+                <button class="preset-btn" data-minutes="45">45 min</button>
+                <button class="preset-btn" data-minutes="5">Break (5 min)</button>
+            </div>
+
+            <div class="timer-controls">
+                <button id="startTimer" class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-play"></i> Start Timer
+                </button>
+                <button id="pauseTimer" class="btn btn-secondary" style="flex: 1;" disabled>
+                    <i class="fas fa-pause"></i> Pause
+                </button>
+                <button id="stopTimer" class="btn btn-secondary" style="flex: 1;">
+                    <i class="fas fa-stop"></i> Stop
+                </button>
+            </div>
+
+            <div class="mt-4 text-center">
+                <button id="closeTimer" class="btn btn-small btn-secondary">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const notesPanel = document.getElementById('notesPanel');
+        const btnNotes = document.getElementById('btnNotes');
+        const noteText = document.getElementById('noteText');
+        const saveNote = document.getElementById('saveNote');
+        const addTimestamp = document.getElementById('addTimestamp');
+        const noteList = document.getElementById('noteList');
+        const exportNotes = document.getElementById('exportNotes');
+        const clearNotes = document.getElementById('clearNotes');
+        const btnTimer = document.getElementById('btnTimer');
+        const timerModal = document.getElementById('timerModal');
+        const startTimerBtn = document.getElementById('startTimer');
+        const pauseTimerBtn = document.getElementById('pauseTimer');
+        const stopTimerBtn = document.getElementById('stopTimer');
+        const timerVal = document.getElementById('timerVal');
+        const timerProgress = document.getElementById('timerProgress');
+        const closeTimer = document.getElementById('closeTimer');
+        const btnRevision = document.getElementById('btnRevision');
+        const revisionPanel = document.getElementById('revisionPanel');
+        const studyTimeEl = document.getElementById('studyTime');
+        const sessionsEl = document.getElementById('sessions');
+        const notesCountEl = document.getElementById('notesCount');
+        const focusScoreEl = document.getElementById('focusScore');
+        const resetStatsBtn = document.getElementById('resetStats');
+        const btnBookmark = document.getElementById('btnBookmark');
+        const presetButtons = document.querySelectorAll('.preset-btn');
+        const playlistItems = document.querySelectorAll('#playlist li');
+        const highlightItems = document.querySelectorAll('.highlight-item');
+        const demoTrigger = document.getElementById('demoTrigger');
+        const demoModal = document.getElementById('demoModal');
+        const demoVideo = document.getElementById('demoVideo');
+        const closeDemo = document.getElementById('closeDemo');
+        const showStatsDemo = document.getElementById('showStatsDemo');
+        const demoStudyTime = document.getElementById('demoStudyTime');
+        const demoSessions = document.getElementById('demoSessions');
+        const demoNotes = document.getElementById('demoNotes');
+        const demoFocus = document.getElementById('demoFocus');
+        const timerSmall = document.getElementById('timerSmall');
+        const timerSmallVal = document.getElementById('timerSmallVal');
+        const timerSmallProgress = document.getElementById('timerSmallProgress');
+        const startTimerSmallBtn = document.getElementById('startTimerSmall');
+        const pauseTimerSmallBtn = document.getElementById('pauseTimerSmall');
+        const stopTimerSmallBtn = document.getElementById('stopTimerSmall');
+        const closeTimerSmallBtn = document.getElementById('closeTimerSmall');
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const leftColumn = document.getElementById('leftColumn');
+        const summarizerBtn = document.getElementById('summarizerBtn');
+
+        // YouTube Player Variables
+        let youtubePlayer = null;
+        let youtubePlayerReady = false;
+
+        // State Variables
+        let notes = JSON.parse(localStorage.getItem('yt_learning_notes') || '[]');
+        let studyStats = JSON.parse(localStorage.getItem('yt_study_stats') || '{"time": 2730, "sessions": 12, "notes": 24, "focusScore": 87}');
+        let timer = null;
+        let timerRemaining = 25 * 60; // 25 minutes in seconds
+        let timerDuration = 25 * 60;
+        let isTimerRunning = false;
+        let videoWatchInterval = null;
+        let demoStatsAnimationInterval = null;
+
+        // Initialize the application
+        function init() {
+            renderNotes();
+            updateStatsUI();
+
+            // Restore theme preference
+            const theme = localStorage.getItem('yt_theme') || 'dark';
+            if (theme === 'light') {
+                document.body.classList.add('light-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+
+            // Set up event listeners
+            setupEventListeners();
+
+            // Start tracking video time
+            startVideoTimeTracking();
+
+            // Update UI
+            updatePlaylistUI();
+
+            // Setup demonstration stats
+            setupDemoStats();
+
+            // Initialize YouTube Player
+            initializeYouTubePlayer();
+        }
+
+        // Initialize YouTube Player
+        function initializeYouTubePlayer() {
+            // Load the YouTube IFrame API
+            if (!window.YT) {
+                const tag = document.createElement('script');
+                tag.src = "https://www.youtube.com/iframe_api";
+                const firstScriptTag = document.getElementsByTagName('script')[0];
+                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+            } else {
+                // API already loaded, create player immediately
+                createYouTubePlayer();
+            }
+        }
+
+        // YouTube API callback
+        window.onYouTubeIframeAPIReady = function () {
+            createYouTubePlayer();
+        };
+
+        // Create YouTube Player
+        function createYouTubePlayer() {
+            const playerContainer = document.getElementById('youtubePlayerContainer');
+
+            if (!playerContainer) return;
+
+            youtubePlayer = new YT.Player('youtubePlayerContainer', {
+                height: '100%',
+                width: '100%',
+                videoId: '3JluqTojuME',
+                playerVars: {
+                    'enablejsapi': 1,
+                    'rel': 0,
+                    'modestbranding': 1,
+                    'controls': 1,
+                    'playsinline': 1
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        // YouTube Player Ready
+        function onPlayerReady(event) {
+            youtubePlayerReady = true;
+            console.log('YouTube Player ready');
+        }
+
+        // YouTube Player State Change
+        function onPlayerStateChange(event) {
+            // Track play state for study time
+            if (event.data === YT.PlayerState.PLAYING) {
+                startVideoTimeTracking();
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                if (videoWatchInterval) {
+                    clearInterval(videoWatchInterval);
+                    videoWatchInterval = null;
+                }
+            }
+        }
+
+        // Get current time from YouTube player
+        function getYouTubeCurrentTime() {
+            if (youtubePlayerReady && youtubePlayer && typeof youtubePlayer.getCurrentTime === 'function') {
+                try {
+                    return youtubePlayer.getCurrentTime();
+                } catch (e) {
+                    console.error('Error getting YouTube player time:', e);
+                    return 0;
+                }
+            }
+            return 0;
+        }
+
+        // Jump to specific time in YouTube player
+        function seekToYouTubeTime(seconds) {
+            if (youtubePlayerReady && youtubePlayer && typeof youtubePlayer.seekTo === 'function') {
+                try {
+                    youtubePlayer.seekTo(seconds, true);
+                    // Ensure video plays after seeking
+                    setTimeout(() => {
+                        if (youtubePlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
+                            youtubePlayer.playVideo();
+                        }
+                    }, 100);
+                    return true;
+                } catch (e) {
+                    console.error('Error seeking YouTube player:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+
+            // Notes panel toggle
+            btnNotes.addEventListener('click', () => {
+                notesPanel.classList.toggle('hidden');
+            });
+
+            // Add timestamp to note
+            addTimestamp.addEventListener('click', addTimestampToNote);
+
+            // Save note
+            saveNote.addEventListener('click', saveCurrentNote);
+
+            // Save note on Ctrl+Enter
+            noteText.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    saveCurrentNote();
+                }
+            });
+
+            // Export notes
+            exportNotes.addEventListener('click', exportNotesToFile);
+
+            // Clear notes
+            clearNotes.addEventListener('click', clearAllNotes);
+
+            // Timer controls
+            btnTimer.addEventListener('click', () => {
+                timerModal.classList.add('active');
+            });
+
+            closeTimer.addEventListener('click', () => {
+                timerModal.classList.remove('active');
+                stopTimer();
+            });
+
+            startTimerBtn.addEventListener('click', startTimer);
+            pauseTimerBtn.addEventListener('click', pauseTimer);
+            stopTimerBtn.addEventListener('click', stopTimer);
+
+            // Timer small controls
+            startTimerSmallBtn.addEventListener('click', startTimer);
+            pauseTimerSmallBtn.addEventListener('click', pauseTimer);
+            stopTimerSmallBtn.addEventListener('click', stopTimer);
+            closeTimerSmallBtn.addEventListener('click', () => {
+                timerSmall.classList.remove('active');
+                stopTimer();
+            });
+
+            // Timer presets
+            presetButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    presetButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const minutes = parseInt(btn.dataset.minutes);
+                    setTimerDuration(minutes * 60);
+                });
+            });
+
+            // Revision mode toggle
+            btnRevision.addEventListener('click', () => {
+                revisionPanel.classList.toggle('hidden');
+            });
+
+            // Reset stats
+            resetStatsBtn.addEventListener('click', resetStudyStats);
+
+            // Bookmark button
+            btnBookmark.addEventListener('click', addBookmark);
+
+            // Playlist items
+            playlistItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    selectPlaylistItem(index);
+                });
+            });
+
+            // Highlight items (jump to time) - FIXED
+            highlightItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const time = parseInt(item.dataset.time);
+                    if (seekToYouTubeTime(time)) {
+                        showNotification(`Jumped to ${formatTime(time)}`, 'success');
+                    } else {
+                        showNotification(`Could not jump to ${formatTime(time)}. Player not ready.`, 'warning');
+                    }
+                });
+            });
+
+            // Close modal on background click
+            timerModal.addEventListener('click', (e) => {
+                if (e.target === timerModal) {
+                    timerModal.classList.remove('active');
+                }
+            });
+
+            // Demonstration modal controls
+            demoTrigger.addEventListener('click', () => {
+                demoModal.classList.add('active');
+                startDemoStatsAnimation();
+            });
+
+            closeDemo.addEventListener('click', () => {
+                demoModal.classList.remove('active');
+                stopDemoStatsAnimation();
+            });
+
+            showStatsDemo.addEventListener('click', () => {
+                demoModal.classList.add('active');
+                startDemoStatsAnimation();
+            });
+
+            demoModal.addEventListener('click', (e) => {
+                if (e.target === demoModal) {
+                    demoModal.classList.remove('active');
+                    stopDemoStatsAnimation();
+                }
+            });
+
+            // Mobile menu toggle
+            mobileMenuToggle.addEventListener('click', () => {
+                leftColumn.classList.toggle('active');
+            });
+
+            // Video Summarizer button
+            summarizerBtn.addEventListener('click', (e) => {
+                // Show notification that it opens in new tab
+                showNotification('Opening Video Summarizer in new tab...', 'info');
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+        }
+
+        // Setup demonstration statistics
+        function setupDemoStats() {
+            // Set initial demo values
+            updateDemoStats();
+        }
+
+        // Start animating demo statistics
+        function startDemoStatsAnimation() {
+            if (demoStatsAnimationInterval) {
+                clearInterval(demoStatsAnimationInterval);
+            }
+
+            let demoTime = 0;
+            let demoSessionsCount = 12;
+            let demoNotesCount = 24;
+            let demoFocusScore = 87;
+
+            demoStatsAnimationInterval = setInterval(() => {
+                // Increment study time
+                demoTime += 1;
+
+                // Randomly increment other stats occasionally
+                if (Math.random() > 0.9) {
+                    demoSessionsCount += 1;
+                }
+                if (Math.random() > 0.8) {
+                    demoNotesCount += 1;
+                }
+                if (Math.random() > 0.95) {
+                    demoFocusScore = Math.min(99, demoFocusScore + 1);
+                } else if (Math.random() > 0.9) {
+                    demoFocusScore = Math.max(75, demoFocusScore - 1);
+                }
+
+                // Update demo display
+                demoStudyTime.textContent = formatDemoTime(demoTime);
+                demoSessions.textContent = demoSessionsCount;
+                demoNotes.textContent = demoNotesCount;
+                demoFocus.textContent = `${demoFocusScore}%`;
+            }, 1000);
+        }
+
+        // Stop demo stats animation
+        function stopDemoStatsAnimation() {
+            if (demoStatsAnimationInterval) {
+                clearInterval(demoStatsAnimationInterval);
+                demoStatsAnimationInterval = null;
+            }
+        }
+
+        // Format time for demo display
+        function formatDemoTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+                return `${minutes}m ${secs}s`;
+            } else {
+                return `${secs}s`;
+            }
+        }
+
+        // Update demo stats display
+        function updateDemoStats() {
+            demoStudyTime.textContent = formatDemoTime(studyStats.time);
+            demoSessions.textContent = studyStats.sessions;
+            demoNotes.textContent = studyStats.notes;
+            demoFocus.textContent = `${studyStats.focusScore}%`;
+        }
+
+        // Toggle between light and dark theme
+        function toggleTheme() {
+            const isLight = document.body.classList.toggle('light-theme');
+            localStorage.setItem('yt_theme', isLight ? 'light' : 'dark');
+            themeToggle.innerHTML = isLight ?
+                '<i class="fas fa-moon"></i>' :
+                '<i class="fas fa-sun"></i>';
+        }
+
+        // Add timestamp to note textarea - FIXED
+        function addTimestampToNote() {
+            const currentTime = getYouTubeCurrentTime();
+            const time = formatTime(currentTime);
+            const cursorPos = noteText.selectionStart;
+            const textBefore = noteText.value.substring(0, cursorPos);
+            const textAfter = noteText.value.substring(cursorPos);
+            noteText.value = textBefore + ` [${time}] ` + textAfter;
+            noteText.focus();
+            noteText.selectionStart = noteText.selectionEnd = cursorPos + ` [${time}] `.length;
+            showNotification(`Added timestamp: ${time}`, 'info');
+        }
+
+        // Save the current note - FIXED
+        function saveCurrentNote() {
+            const text = noteText.value.trim();
+            if (!text) {
+                showNotification('Please write something before saving', 'warning');
+                return;
+            }
+
+            const currentTime = getYouTubeCurrentTime();
+
+            const note = {
+                id: Date.now(),
+                text,
+                time: new Date().toISOString(),
+                videoTime: currentTime,
+                formattedTime: formatTime(currentTime)
+            };
+
+            notes.unshift(note);
+            localStorage.setItem('yt_learning_notes', JSON.stringify(notes));
+
+            // Update stats
+            studyStats.notes = notes.length;
+            localStorage.setItem('yt_study_stats', JSON.stringify(studyStats));
+
+            noteText.value = '';
+            renderNotes();
+            updateStatsUI();
+            showNotification('Note saved successfully!', 'success');
+        }
+
+        // Render notes to the UI
+        function renderNotes() {
+            noteList.innerHTML = '';
+
+            if (notes.length === 0) {
+                noteList.innerHTML = `
+                    <div class="text-center text-muted" style="padding: 2rem;">
+                        <i class="fas fa-sticky-note" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>No notes yet. Add timestamped notes while you watch.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notes.forEach((note, index) => {
+                const noteEl = document.createElement('div');
+                noteEl.className = 'note-item';
+                noteEl.innerHTML = `
+                    <div class="note-meta">
+                        <span>${formatDate(note.time)}</span>
+                        <span>• ${note.formattedTime}</span>
+                    </div>
+                    <div class="note-text">${escapeHtml(note.text)}</div>
+                    <div class="note-actions-row mt-2">
+                        <button class="btn btn-small btn-secondary" data-action="jump" data-index="${index}">
+                            <i class="fas fa-play"></i> Jump to time
+                        </button>
+                        <button class="btn btn-small btn-secondary" data-action="delete" data-index="${index}">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                noteList.appendChild(noteEl);
+            });
+
+            // Add event listeners to note action buttons - FIXED
+            noteList.querySelectorAll('[data-action="jump"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').dataset.index);
+                    jumpToNoteTime(index);
+                });
+            });
+
+            noteList.querySelectorAll('[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('button').dataset.index);
+                    deleteNote(index);
+                });
+            });
+        }
+
+        // Export notes to a text file
+        function exportNotesToFile() {
+            if (notes.length === 0) {
+                showNotification('No notes to export', 'warning');
+                return;
+            }
+
+            let content = `YouTube Learning Mode - Notes Export\n`;
+            content += `Generated: ${new Date().toLocaleString()}\n`;
+            content += `Total Notes: ${notes.length}\n\n`;
+            content += '='.repeat(50) + '\n\n';
+
+            notes.forEach((note, index) => {
+                content += `Note ${index + 1}:\n`;
+                content += `Time: ${note.formattedTime}\n`;
+                content += `Date: ${formatDate(note.time)}\n`;
+                content += `Content: ${note.text}\n`;
+                content += '-'.repeat(40) + '\n\n';
+            });
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `youtube-learning-notes-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showNotification('Notes exported successfully!', 'success');
+        }
+
+        // Clear all notes
+        function clearAllNotes() {
+            if (notes.length === 0) return;
+
+            if (confirm('Are you sure you want to delete all notes? This action cannot be undone.')) {
+                notes = [];
+                localStorage.removeItem('yt_learning_notes');
+                studyStats.notes = 0;
+                localStorage.setItem('yt_study_stats', JSON.stringify(studyStats));
+                renderNotes();
+                updateStatsUI();
+                showNotification('All notes cleared', 'info');
+            }
+        }
+
+        // Timer functions
+        function setTimerDuration(seconds) {
+            timerDuration = seconds;
+            timerRemaining = seconds;
+            updateTimerDisplay();
+            updateTimerSmallDisplay();
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+
+            isTimerRunning = true;
+            startTimerBtn.disabled = true;
+            pauseTimerBtn.disabled = false;
+            startTimerSmallBtn.disabled = true;
+            pauseTimerSmallBtn.disabled = false;
+
+            // Show small timer
+            timerSmall.classList.add('active');
+
+            timer = setInterval(() => {
+                timerRemaining--;
+                updateTimerDisplay();
+                updateTimerSmallDisplay();
+
+                if (timerRemaining <= 0) {
+                    stopTimer();
+                    showNotification('Focus session complete! Take a short break.', 'success');
+                    // Update stats
+                    studyStats.sessions += 1;
+                    localStorage.setItem('yt_study_stats', JSON.stringify(studyStats));
+                    updateStatsUI();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isTimerRunning) return;
+
+            isTimerRunning = false;
+            clearInterval(timer);
+            startTimerBtn.disabled = false;
+            pauseTimerBtn.disabled = true;
+            startTimerSmallBtn.disabled = false;
+            pauseTimerSmallBtn.disabled = true;
+        }
+
+        function stopTimer() {
+            isTimerRunning = false;
+            clearInterval(timer);
+            timerRemaining = timerDuration;
+            updateTimerDisplay();
+            updateTimerSmallDisplay();
+            startTimerBtn.disabled = false;
+            pauseTimerBtn.disabled = true;
+            startTimerSmallBtn.disabled = false;
+            pauseTimerSmallBtn.disabled = true;
+
+            // Hide small timer
+            timerSmall.classList.remove('active');
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerRemaining / 60);
+            const seconds = timerRemaining % 60;
+            timerVal.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            // Update progress bar
+            const progress = ((timerDuration - timerRemaining) / timerDuration) * 100;
+            timerProgress.style.width = `${progress}%`;
+        }
+
+        function updateTimerSmallDisplay() {
+            const minutes = Math.floor(timerRemaining / 60);
+            const seconds = timerRemaining % 60;
+            timerSmallVal.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            // Update progress bar
+            const progress = ((timerDuration - timerRemaining) / timerDuration) * 100;
+            timerSmallProgress.style.width = `${progress}%`;
+        }
+
+        // Update study statistics UI
+        function updateStatsUI() {
+            // Format study time
+            const hours = Math.floor(studyStats.time / 3600);
+            const minutes = Math.floor((studyStats.time % 3600) / 60);
+            const seconds = studyStats.time % 60;
+
+            if (hours > 0) {
+                studyTimeEl.textContent = `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+                studyTimeEl.textContent = `${minutes}m ${seconds}s`;
+            } else {
+                studyTimeEl.textContent = `${seconds}s`;
+            }
+
+            sessionsEl.textContent = studyStats.sessions;
+            notesCountEl.textContent = studyStats.notes || notes.length;
+            focusScoreEl.textContent = `${studyStats.focusScore}%`;
+
+            // Update demo stats as well
+            updateDemoStats();
+        }
+
+        // Reset study statistics
+        function resetStudyStats() {
+            if (confirm('Reset all study statistics? This cannot be undone.')) {
+                studyStats = { time: 0, sessions: 0, notes: 0, focusScore: 87 };
+                localStorage.setItem('yt_study_stats', JSON.stringify(studyStats));
+                updateStatsUI();
+                showNotification('Statistics reset successfully', 'info');
+            }
+        }
+
+        // Add bookmark at current video time - FIXED
+        function addBookmark() {
+            const currentTime = getYouTubeCurrentTime();
+            const note = {
+                id: Date.now(),
+                text: `Bookmark at ${formatTime(currentTime)}`,
+                time: new Date().toISOString(),
+                videoTime: currentTime,
+                formattedTime: formatTime(currentTime),
+                isBookmark: true
+            };
+
+            notes.unshift(note);
+            localStorage.setItem('yt_learning_notes', JSON.stringify(notes));
+            renderNotes();
+            showNotification('Bookmark added!', 'success');
+        }
+
+        // Select playlist item
+        function selectPlaylistItem(index) {
+            playlistItems.forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                    item.querySelector('i').className = 'fas fa-play-circle';
+                } else {
+                    item.classList.remove('active');
+                    item.querySelector('i').className = 'far fa-play-circle';
+                }
+            });
+
+            // In a real app, this would load the selected video
+            showNotification(`Loading video: ${playlistItems[index].textContent}`, 'info');
+        }
+
+        // Jump to note's timestamp in video - FIXED
+        function jumpToNoteTime(index) {
+            if (notes[index]) {
+                const success = seekToYouTubeTime(notes[index].videoTime);
+                if (success) {
+                    showNotification(`Jumped to ${notes[index].formattedTime}`, 'success');
+                } else {
+                    showNotification(`Could not jump to ${notes[index].formattedTime}. Player not ready.`, 'warning');
+                }
+            }
+        }
+
+        // Delete a specific note
+        function deleteNote(index) {
+            if (confirm('Delete this note?')) {
+                notes.splice(index, 1);
+                localStorage.setItem('yt_learning_notes', JSON.stringify(notes));
+                studyStats.notes = notes.length;
+                localStorage.setItem('yt_study_stats', JSON.stringify(studyStats));
+                renderNotes();
+                updateStatsUI();
+                showNotification('Note deleted', 'info');
+            }
+        }
+
+        // Start tracking video watch time - FIXED
+        function startVideoTimeTracking() {
+            // Clear any existing interval
+            if (videoWatchInterval) {
+                clearInterval(videoWatchInterval);
+            }
+
+            let lastTrackedTime = 0;
+            let isPlaying = false;
+
+            // Check player state periodically
+            videoWatchInterval = setInterval(() => {
+                if (youtubePlayerReady && youtubePlayer) {
+                    try {
+                        const playerState = youtubePlayer.getPlayerState();
+                        const currentTime = youtubePlayer.getCurrentTime();
+
+                        // Track time when video is playing
+                        if (playerState === YT.PlayerState.PLAYING) {
+                            if (!isPlaying) {
+                                // Just started playing
+                                isPlaying = true;
+                                lastTrackedTime = currentTime;
+                            } else {
+                                // Calculate elapsed time
+                                const elapsed = Math.floor(currentTime - lastTrackedTime);
+                                if (elapsed > 0) {
+                                    studyStats.time += elapsed;
+                                    localStorage.setItem('yt_study_stats', JSON.stringify(studyStats));
+                                    updateStatsUI();
+                                }
+                                lastTrackedTime = currentTime;
+                            }
+                        } else {
+                            isPlaying = false;
+                        }
+                    } catch (e) {
+                        console.error('Error tracking video time:', e);
+                    }
+                }
+            }, 1000); // Check every second
+        }
+
+        // Update playlist UI
+        function updatePlaylistUI() {
+            // Add progress indicators to playlist items
+            playlistItems.forEach((item, index) => {
+                if (index === 0) {
+                    const progress = document.createElement('div');
+                    progress.className = 'playlist-progress';
+                    progress.innerHTML = `<div style="width: 75%; background: var(--accent-blue); height: 3px; border-radius: 1.5px;"></div>`;
+                    item.appendChild(progress);
+                }
+            });
+        }
+
+        // Handle keyboard shortcuts
+        function handleKeyboardShortcuts(e) {
+            // Space to play/pause video (only when not in text input)
+            if (e.key === ' ' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                // For YouTube embed, spacebar will be handled by YouTube player
+                // We just show a notification
+                showNotification('Use YouTube player controls for play/pause', 'info');
+            }
+
+            // Escape to close modals
+            if (e.key === 'Escape') {
+                if (demoModal.classList.contains('active')) {
+                    demoModal.classList.remove('active');
+                    stopDemoStatsAnimation();
+                }
+                if (timerModal.classList.contains('active')) {
+                    timerModal.classList.remove('active');
+                    stopTimer();
+                }
+                if (leftColumn.classList.contains('active')) {
+                    leftColumn.classList.remove('active');
+                }
+            }
+        }
+
+        // Utility functions
+        function formatTime(seconds) {
+            seconds = Math.floor(seconds || 0);
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+
+            if (hours > 0) {
+                return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            } else {
+                return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+        }
+
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notification
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            // Create notification
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+
+            // Style the notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                font-weight: 500;
+            `;
+
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            document.body.appendChild(notification);
+
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                notification.style.transform = 'translateX(100%)';
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
